@@ -218,6 +218,7 @@ const NAV_SECTIONS: NavSection[] = [
     items: [
       { label: "Consultants",    href: "/consultants",    icon: Users,    roles: EM_PLUS },
       { label: "Talent",         href: "/talent",         icon: UserPlus, roles: EM_PLUS },
+      { label: "Staff documents", href: "/admin/staff-documents", icon: FileText, roles: ["DIRECTOR", "PARTNER"] },
       { label: "Communications", href: "/communications", icon: MessageSquare },
     ],
     roles: EM_PLUS_AND_OFFICE,

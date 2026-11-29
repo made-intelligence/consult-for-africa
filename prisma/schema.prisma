@@ -451,6 +451,8 @@ model User {
   estateRateChanges        EstateRateChange[]       @relation("EstateRateChanger")
   estateServicesRecorded   EstateGeneratorService[] @relation("EstateServiceRecorder")
   lyfeEnquiries            LyfeEnquiry[]            @relation("LyfeEnquiryOwner")
+  staffDocuments          StaffDocument[] @relation("StaffDocumentOwner")
+  staffDocumentsUploaded  StaffDocument[] @relation("StaffDocumentUploader")
 }
 
 model ConsultantProfile {
@@ -9757,4 +9759,40 @@ model WatchRun {
 
   @@index([watchId, startedAt])
   @@index([pendingRef, collectedAt])
+}
+
+// ─── STAFF DOCUMENTS ─────────────────────────────────────────────────────────
+// Engagement letters and other personnel papers, linked to the staff member's
+// account. The PDF is held in the database, not R2, because the R2 bucket is
+// publicly readable and these carry stipends. Served only through
+// /api/staff-documents/[id] to the owner, a DIRECTOR or a PARTNER.
+
+enum StaffDocumentKind {
+  ENGAGEMENT_LETTER
+  OTHER
+}
+
+enum StaffDocumentStatus {
+  SIGNED_BY_C4A
+  FULLY_SIGNED
+}
+
+model StaffDocument {
+  id           String              @id @default(cuid())
+  userId       String
+  user         User                @relation("StaffDocumentOwner", fields: [userId], references: [id], onDelete: Cascade)
+  title        String
+  kind         StaffDocumentKind   @default(ENGAGEMENT_LETTER)
+  status       StaffDocumentStatus @default(SIGNED_BY_C4A)
+  effectiveAt  DateTime?
+  fileName     String
+  mimeType     String              @default("application/pdf")
+  fileSize     Int
+  data         Bytes
+  uploadedById String?
+  uploadedBy   User?               @relation("StaffDocumentUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  @@index([userId])
 }
