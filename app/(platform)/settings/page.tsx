@@ -5,7 +5,8 @@ import TopBar from "@/components/platform/TopBar";
 import EditConsultantProfile from "@/components/platform/EditConsultantProfile";
 import ChangePasswordForm from "@/components/platform/ChangePasswordForm";
 import NotificationPreferences from "@/components/platform/NotificationPreferences";
-import { User, Lock, Bell, Building2 } from "lucide-react";
+import { User, Lock, Bell, Building2, FileText } from "lucide-react";
+import StaffDocumentList from "@/components/platform/staff-documents/StaffDocumentList";
 
 export default async function SettingsPage() {
   const session = await auth();
@@ -20,6 +21,12 @@ export default async function SettingsPage() {
 
   const isAdmin = ["PARTNER", "ADMIN"].includes(user.role);
   const isConsultant = user.role === "CONSULTANT";
+
+  const myDocuments = await prisma.staffDocument.findMany({
+    where: { userId: user.id },
+    select: { id: true, title: true, kind: true, status: true, effectiveAt: true, createdAt: true, fileSize: true },
+    orderBy: { createdAt: "desc" },
+  });
 
   const consultantProfile = isConsultant
     ? await prisma.consultantProfile.findUnique({
@@ -102,6 +109,24 @@ export default async function SettingsPage() {
           {isConsultant && !consultantProfile && (
             <div className="rounded-xl bg-white p-5 text-sm text-gray-400" style={{ border: "1px solid #e5eaf0" }}>
               No consultant profile found. Contact your administrator.
+            </div>
+          )}
+
+          {/* My documents: only shown when something is on file */}
+          {myDocuments.length > 0 && (
+            <div className="rounded-xl bg-white p-5" style={{ border: "1px solid #e5eaf0" }}>
+              <div className="flex items-center gap-2 mb-2">
+                <FileText size={15} className="text-gray-400" />
+                <h2 className="text-sm font-semibold text-gray-900">My documents</h2>
+              </div>
+              <StaffDocumentList
+                manage={false}
+                docs={myDocuments.map((d) => ({
+                  ...d,
+                  effectiveAt: d.effectiveAt?.toISOString() ?? null,
+                  createdAt: d.createdAt.toISOString(),
+                }))}
+              />
             </div>
           )}
 
