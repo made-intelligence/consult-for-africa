@@ -28,10 +28,18 @@ const RECOMMENDATION_COLORS: Record<string, { bg: string; color: string }> = {
 
 const PIPELINE_STATUSES = ["SHORTLISTED", "INTERVIEW_SCHEDULED", "OFFER_EXTENDED"];
 
+const TRACKS: { value: string; label: string }[] = [
+  { value: "CONSULTANT", label: "Consultants" },
+  { value: "FELLOWSHIP", label: "Graduate Fellowship" },
+  { value: "INTERN", label: "Interns" },
+  { value: "SIWES", label: "SIWES" },
+  { value: "NYSC", label: "NYSC" },
+];
+
 export default async function TalentPage({
   searchParams,
 }: {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; track?: string }>;
 }) {
   const session = await auth();
   if (!session) redirect("/login");
@@ -39,11 +47,14 @@ export default async function TalentPage({
   const allowed = ["ASSOCIATE_DIRECTOR", "DIRECTOR", "PARTNER", "ADMIN", "ENGAGEMENT_MANAGER"];
   if (!allowed.includes(session.user.role)) redirect("/dashboard");
 
-  const { page: pageParam } = await searchParams;
+  const { page: pageParam, track: trackParam } = await searchParams;
+  const track = TRACKS.some((t) => t.value === trackParam) ? trackParam : undefined;
+  const where = track ? { track } : {};
+  const qs = (p: number) => `/talent?${track ? `track=${track}&` : ""}page=${p}`;
   const page = Math.max(1, parseInt(pageParam ?? "1", 10) || 1);
   const skip = (page - 1) * PAGE_SIZE;
 
-  const [applications, stats, total, strongYesCount] = await Promise.all([
+  const [applications, stats, total, strongYesCount, trackCounts] = await Promise.all([
     prisma.talentApplication.findMany({
       select: {
         id: true,
@@ -62,18 +73,26 @@ export default async function TalentPage({
         createdAt: true,
       },
       orderBy: [{ aiScore: "desc" }, { createdAt: "desc" }],
+      where,
       take: PAGE_SIZE,
       skip,
     }),
     prisma.talentApplication.groupBy({
       by: ["status"],
+      where,
       _count: { id: true },
     }),
-    prisma.talentApplication.count(),
+    prisma.talentApplication.count({ where }),
     prisma.talentApplication.count({
-      where: { aiRecommendation: "STRONG_YES" },
+      where: { ...where, aiRecommendation: "STRONG_YES" },
+    }),
+    prisma.talentApplication.groupBy({
+      by: ["track"],
+      _count: { id: true },
     }),
   ]);
+  const trackMap = Object.fromEntries(trackCounts.map((t) => [t.track, t._count.id]));
+  const allCount = trackCounts.reduce((sum, t) => sum + t._count.id, 0);
 
   const statusMap = Object.fromEntries(stats.map((s) => [s.status, s._count.id]));
   const shortlisted = PIPELINE_STATUSES.reduce((sum, s) => sum + (statusMap[s] ?? 0), 0);
@@ -86,6 +105,23 @@ export default async function TalentPage({
       <TopBar title="Talent Pipeline" subtitle={`${total} applicants`} />
       <main className="flex-1 overflow-y-auto p-6">
         <div className="max-w-5xl space-y-6">
+          {/* Track filter */}
+          <div className="flex flex-wrap gap-2">
+            {[{ value: undefined as string | undefined, label: "All", count: allCount }, ...TRACKS.map((t) => ({ ...t, count: trackMap[t.value] ?? 0 }))].map((t) => {
+              const active = t.value === track;
+              return (
+                <Link
+                  key={t.label}
+                  href={t.value ? `/talent?track=${t.value}` : "/talent"}
+                  className="text-xs px-3 py-1.5 rounded-full font-medium transition-colors"
+                  style={active ? { background: "#0B3C5D", color: "#fff" } : { background: "#fff", color: "#374151", border: "1px solid #e5eaf0" }}
+                >
+                  {t.label} ({t.count})
+                </Link>
+              );
+            })}
+          </div>
+
           {/* Stats */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             {[
@@ -211,7 +247,7 @@ export default async function TalentPage({
               <div className="flex gap-2">
                 {page > 1 && (
                   <Link
-                    href={`/talent?page=${page - 1}`}
+                    href={qs(page - 1)}
                     className="text-xs px-3 py-1.5 rounded-lg bg-white text-gray-600 hover:bg-gray-50 transition-colors"
                     style={{ border: "1px solid #e5eaf0" }}
                   >
@@ -220,7 +256,7 @@ export default async function TalentPage({
                 )}
                 {page < totalPages && (
                   <Link
-                    href={`/talent?page=${page + 1}`}
+                    href={qs(page + 1)}
                     className="text-xs px-3 py-1.5 rounded-lg bg-white text-gray-600 hover:bg-gray-50 transition-colors"
                     style={{ border: "1px solid #e5eaf0" }}
                   >
