@@ -33,6 +33,7 @@ import {
   publishableTestimonials,
   type GlowIcon,
 } from "@/lib/lyfeGlow";
+import { AGELESS_FILMS } from "@/lib/ageless-followup";
 
 export const dynamic = "force-dynamic";
 
@@ -434,6 +435,36 @@ export default async function GlowPage({
           <p className="mt-8 text-[16px]" style={{ color: T.body }}>
             At {MEDLYFE_NAME}, {ADDRESS}.
           </p>
+          <div className="mt-10 grid gap-6 md:grid-cols-2 md:gap-5">
+            <div className="relative aspect-video w-full overflow-hidden rounded-2xl" style={{ background: T.card }}>
+              <Image
+                src={GLOW_PHOTOS.clinic.src}
+                alt={GLOW_PHOTOS.clinic.alt}
+                fill
+                sizes="(min-width: 1152px) 566px, (min-width: 768px) 50vw, 100vw"
+                className="object-cover"
+              />
+              {placeholderNote()}
+            </div>
+            {/* MedLYFE's own film. It shows the centre, not this treatment. Click to play, nothing loads until then. */}
+            <figure className="m-0">
+              <video
+                controls
+                playsInline
+                preload="none"
+                poster={AGELESS_FILMS.medlyfe.poster}
+                aria-label="Inside MedLYFE, Lekki: a short film of the centre"
+                className="w-full rounded-2xl"
+                style={{ aspectRatio: "16 / 9", background: "#000" }}
+              >
+                <source src={AGELESS_FILMS.medlyfe.src} type="video/mp4" />
+              </video>
+              <figcaption className="mt-3 text-[15px] leading-snug" style={{ color: T.body }}>
+                <strong style={{ color: T.ink }}>Inside MedLYFE, Lekki.</strong> A {AGELESS_FILMS.medlyfe.seconds}-second
+                look around the centre, from the front desk to the treatment room.
+              </figcaption>
+            </figure>
+          </div>
         </div>
       </section>
 

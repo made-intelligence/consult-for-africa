@@ -232,6 +232,11 @@ export const GLOW_PHOTOS = {
     src: "/lyfe/glow/hero-woman-moisturiser-closeup-03.jpg",
     alt: "A woman gently applies moisturiser to her cheek",
   },
+  /** Gustavo Fring, Pexels (7446675), Pexels License. */
+  clinic: {
+    src: "/lyfe/glow/clinic-gloved-hands-facial-black-client-01.jpg",
+    alt: "A clinician's gloved hands gently cleanse a client's face during a facial",
+  },
   /** Olga Volkovitskaia, Pexels (10819538), Pexels License. */
   detail: {
     src: "/lyfe/glow/detail-serum-dropper-amber-warm-01.jpg",
