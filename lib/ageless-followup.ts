@@ -9,7 +9,9 @@
  * lands in the coordinator's existing queue rather than a new inbox.
  */
 
-const FILMS_BASE = "https://pub-8a22dea573ee4a5dae362925fc14c5f1.r2.dev/marketing/ageless";
+/** The public R2 host the films stream from. next.config allows it in media-src. */
+export const FILMS_ORIGIN = "https://pub-8a22dea573ee4a5dae362925fc14c5f1.r2.dev";
+const FILMS_BASE = `${FILMS_ORIGIN}/marketing/ageless`;
 
 export const AGELESS_FILMS = {
   medlyfe: {
