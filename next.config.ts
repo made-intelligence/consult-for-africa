@@ -1,5 +1,4 @@
 import type { NextConfig } from "next";
-import { FILMS_ORIGIN } from "./lib/ageless-followup";
 
 const isProd = process.env.NODE_ENV === "production";
 
@@ -23,8 +22,8 @@ const securityHeaders = [
       "img-src 'self' data: blob: https://cdn.sanity.io https://images.unsplash.com",
       "font-src 'self' data:",
       "connect-src 'self' https://*.sanity.io https://*.api.sanity.io https://*.r2.cloudflarestorage.com https://cfa-uploads.*.r2.cloudflarestorage.com",
-      // The AGELESS and MedLYFE films stream from a public R2 bucket.
-      `media-src 'self' blob: ${FILMS_ORIGIN}`,
+      // The AGELESS and MedLYFE films stream from a public R2 bucket (FILMS_ORIGIN in lib/ageless-followup.ts).
+      "media-src 'self' blob: https://pub-8a22dea573ee4a5dae362925fc14c5f1.r2.dev",
       "frame-ancestors 'none'",
       "base-uri 'self'",
       "form-action 'self'",
