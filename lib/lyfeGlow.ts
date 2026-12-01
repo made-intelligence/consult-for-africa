@@ -218,6 +218,28 @@ export const GLOW_AREAS_NOTE =
   "The face is where exosome treatments are most used. Use on the neck, hands, knees and ankles is newer, and your clinician will advise what suits your skin.";
 
 /**
+ * Stock placeholder photos until MedLYFE supplies its own, rights-cleared
+ * images. Sources and licences: growth/assets/medlyfe-glow-placeholders/
+ * LICENCES.md in the Mezo workspace (Unsplash and Pexels licences, checked
+ * 1 Dec 2026). The licences forbid implying that anyone pictured endorses
+ * MedLYFE, so: never caption a person as a MedLYFE or Mezo client, never
+ * present a photo as a treatment result, and never set a testimonial beside
+ * a face. Alt text is as recorded in LICENCES.md.
+ */
+export const GLOW_PHOTOS = {
+  /** Leighann Blackwood, Unsplash (OSC6FLeoEOE), Unsplash License. */
+  hero: {
+    src: "/lyfe/glow/hero-woman-moisturiser-closeup-03.jpg",
+    alt: "A woman gently applies moisturiser to her cheek",
+  },
+  /** Olga Volkovitskaia, Pexels (10819538), Pexels License. */
+  detail: {
+    src: "/lyfe/glow/detail-serum-dropper-amber-warm-01.jpg",
+    alt: "A glass dropper above an amber serum bottle in warm light",
+  },
+} as const;
+
+/**
  * Testimonials. Real clients only, each with a recorded consent. There are
  * none yet, so the section does not render. Never add a placeholder, an
  * invented quote or a paraphrase here.

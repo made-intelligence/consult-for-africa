@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Clock, Droplets, Feather, Leaf, Waves, type LucideIcon } from "lucide-react";
 import {
@@ -16,6 +17,7 @@ import {
   GLOW_CALL_NOTE,
   GLOW_FAQ,
   GLOW_NOT_FOR,
+  GLOW_PHOTOS,
   GLOW_PRICE_UNIT,
   GLOW_SESSION,
   GLOW_USE_CASES,
@@ -70,18 +72,15 @@ const ICONS: Record<GlowIcon, LucideIcon> = {
 };
 
 /**
- * Motion is a single soft rise on load and a slow drift in the hero panel,
- * and only for people who have not asked their device to reduce motion.
+ * Motion is a single soft rise on load, and only for people who have not asked their device to reduce motion.
  */
 const MOTION_CSS = `
 @media (prefers-reduced-motion: no-preference) {
   .glow-rise { animation: glowRise 0.9s cubic-bezier(.2,.7,.2,1) both; }
   .glow-rise-2 { animation-delay: .12s; }
   .glow-rise-3 { animation-delay: .24s; }
-  .glow-float { animation: glowFloat 9s ease-in-out infinite alternate; }
 }
 @keyframes glowRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-@keyframes glowFloat { from { transform: translateY(0) scale(1); } to { transform: translateY(-10px) scale(1.03); } }
 `;
 
 /**
@@ -128,6 +127,17 @@ export default async function GlowPage({
         style={{ background: "#FDE68A", color: "#713F12", letterSpacing: "0.06em", fontFamily: sans }}
       >
         {note}
+      </span>
+    ) : null;
+
+  /** In the preview, a small note on each stock photo so nobody mistakes it for MedLYFE's own. */
+  const placeholderNote = () =>
+    preview ? (
+      <span
+        className="absolute bottom-3 left-3 rounded-full px-2.5 py-1 text-[11px] font-semibold"
+        style={{ background: "rgba(255,253,249,0.92)", color: "#713F12", fontFamily: sans }}
+      >
+        Placeholder photo
       </span>
     ) : null;
 
@@ -265,37 +275,18 @@ export default async function GlowPage({
             </p>
           </div>
 
-          {/* A decorative panel until a rights-cleared photograph is supplied. */}
-          <div
-            className="relative aspect-[4/5] w-full overflow-hidden rounded-[2rem]"
-            style={{ background: `linear-gradient(160deg, ${T.sand} 0%, #E9DFD0 55%, #DCCDB8 100%)` }}
-          >
-            <div
-              aria-hidden
-              className="glow-float absolute -right-16 -top-16 h-72 w-72 rounded-full"
-              style={{ background: `radial-gradient(circle at 35% 35%, ${MB.limeSoft} 0%, rgba(196,215,166,0) 70%)` }}
+          {/* A licensed stock placeholder (Unsplash License) until MedLYFE's own rights-cleared photograph is supplied. */}
+          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[2rem]" style={{ background: T.sand }}>
+            <Image
+              src={GLOW_PHOTOS.hero.src}
+              alt={GLOW_PHOTOS.hero.alt}
+              fill
+              priority
+              sizes="(min-width: 768px) 45vw, 100vw"
+              className="object-cover"
+              style={{ objectPosition: "50% 35%" }}
             />
-            <div
-              aria-hidden
-              className="glow-float absolute -bottom-20 -left-10 h-80 w-80 rounded-full"
-              style={{ background: "radial-gradient(circle at 50% 50%, rgba(31,58,46,0.22) 0%, rgba(31,58,46,0) 70%)", animationDelay: "1.5s" }}
-            />
-            <div className="absolute inset-x-8 top-1/2 -translate-y-1/2 text-center">
-              <p className="text-[64px] leading-none md:text-[80px]" style={{ fontFamily: display, fontWeight: 300, color: T.greenDeep }}>
-                {LYFE_GLOW.places}
-              </p>
-              <p className="mt-3 text-[15px] font-semibold uppercase" style={{ color: T.greenDeep, letterSpacing: "0.18em" }}>
-                places for December
-              </p>
-              <p className="mt-2 text-[15px]" style={{ color: T.greenDeep }}>
-                Booking closes on {closes}
-              </p>
-            </div>
-            {preview && (
-              <span className="absolute bottom-4 left-4 right-4 rounded-xl px-3 py-2 text-[12px] font-semibold" style={{ background: "rgba(255,253,249,0.92)", color: "#713F12" }}>
-                Photo needed: MedLYFE treatment room, or a clinician with a client (rights cleared, never a before and after)
-              </span>
-            )}
+            {placeholderNote()}
           </div>
         </div>
       </section>
@@ -385,6 +376,17 @@ export default async function GlowPage({
         <div className="mx-auto w-full max-w-6xl">
           {eyebrow("Where it can be used")}
           {h2("Five areas, one aim: healthier-looking skin.")}
+          <div className="relative mt-10 aspect-[4/3] w-full overflow-hidden rounded-[2rem] md:aspect-[21/8]" style={{ background: T.sand }}>
+            <Image
+              src={GLOW_PHOTOS.detail.src}
+              alt={GLOW_PHOTOS.detail.alt}
+              fill
+              sizes="(min-width: 1152px) 1152px, 100vw"
+              className="object-cover"
+              style={{ objectPosition: "50% 40%" }}
+            />
+            {placeholderNote()}
+          </div>
           <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5 md:gap-4">
             {GLOW_AREAS.map((a) => (
               <li key={a.name} className="rounded-2xl p-5" style={{ background: T.card, border: `1px solid ${T.line}` }}>

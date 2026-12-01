@@ -1,3 +1,5 @@
+import { statSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   GLOW_AREAS,
@@ -7,6 +9,7 @@ import {
   GLOW_CODE_ALPHABET,
   GLOW_FAQ,
   GLOW_NOT_FOR,
+  GLOW_PHOTOS,
   GLOW_PRICE_UNIT,
   GLOW_SESSION,
   GLOW_TESTIMONIALS,
@@ -221,5 +224,16 @@ describe("sign-off gate", () => {
   });
   it("is not live today", () => {
     expect(glowGate({ live: LYFE_GLOW.live, signedOffBy: LYFE_GLOW.signedOffBy, preview: undefined, token })).toBe("HIDDEN");
+  });
+});
+
+describe("December Glow placeholder photos", () => {
+  it("ships each photo under 300 KB, with alt text, and never the neck photo", () => {
+    for (const p of Object.values(GLOW_PHOTOS)) {
+      expect(p.src.startsWith("/lyfe/glow/")).toBe(true);
+      expect(p.src).not.toMatch(/neck/);
+      expect(p.alt.length).toBeGreaterThan(10);
+      expect(statSync(join(process.cwd(), "public", p.src)).size).toBeLessThan(300 * 1024);
+    }
   });
 });
